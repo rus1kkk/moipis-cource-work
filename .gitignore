@@ -1,0 +1,63 @@
+# ===== Python / Django (backend) =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.sqlite3
+backend/db.sqlite3
+
+# виртуальные окружения
+.venv/
+venv/
+env/
+.venv.bak/
+
+# тесты и линтеры
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== Node / Vite (frontend) =====
+node_modules/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+frontend/tsconfig.tsbuildinfo
+
+# ===== Docker (генерируется при работе) =====
+# volumes базы живут в named volume, в репозиторий не попадают
+
+# ===== Секреты и локальные настройки =====
+.env
+.env.local
+.env.*.local
+
+# ===== Word: временные файлы блокировки (~$....docx) =====
+~$*.docx
+~$*.docx:*
+
+# ===== Word: сами отчётные документы не храним в git =====
+*.docx
+*.pdf
+
+# но задание и итоговый отчёт — исключения, их храним
+!3_2_финал.docx
+!3_2_финал.pdf
+!Курсовая_работа_ИС_ТОР.docx
+
+# ===== IDE и редакторы =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*.sublime-workspace
+
+# ===== ОС =====
+Thumbs.db
+Desktop.ini
+.DS_Store

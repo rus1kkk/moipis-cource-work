@@ -1,0 +1,61 @@
+name: moipis
+
+services:
+  db:
+    image: postgres:16
+    container_name: moipis-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-moipis}
+      POSTGRES_USER: ${POSTGRES_USER:-moipis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moipis}
+    ports:
+      # локальный PostgreSQL 17 занимает 5432, поэтому используем 55432
+      - "${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - moipis_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-moipis} -d ${POSTGRES_DB:-moipis}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    container_name: moipis-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-moipis}
+      POSTGRES_USER: ${POSTGRES_USER:-moipis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moipis}
+      # внутри docker-сети PostgreSQL слушает стандартный порт
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-for-coursework-only}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      SEED_DEMO: ${SEED_DEMO:-1}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/admin/login/').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: moipis-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  moipis_pgdata:
